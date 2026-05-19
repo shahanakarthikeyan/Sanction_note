@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONGC — Sanction Note Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ongc-red: #C0392B;
+    --ongc-red-light: #FDECEA;
+    --ongc-red-mid: #E8B4B0;
+    --ongc-green: #1A6B3C;
+    --ongc-green-light: #E8F5EE;
+    --ongc-gold: #D4A017;
+    --ongc-gold-light: #FBF3DC;
+    --ongc-navy: #1B2A4A;
+    --ongc-navy-light: #E8EDF5;
+    --bg-page: #F5F3EE;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #FAF9F6;
+    --border: #E2DDD5;
+    --border-strong: #C8C2B8;
+    --text-primary: #1C1917;
+    --text-secondary: #6B6560;
+    --text-muted: #A09890;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(192,57,43,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(26,107,60,0.05) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C0392B' fill-opacity='0.022'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+    margin-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown .5s ease both;
+  }
+
+  .logo-group { display: flex; align-items: center; gap: 14px; }
+
+  .logo-circle {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--ongc-red);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(192,57,43,0.30);
+  }
+
+  .logo-circle span {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px; color: #fff; letter-spacing: .04em;
+  }
+
+  .logo-text h2 { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text-primary); letter-spacing: .01em; }
+  .logo-text p  { font-size: 11px; color: var(--text-muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 1px; }
+
+  .header-tag {
+    font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--ongc-red); background: var(--ongc-red-light);
+    border: 1px solid var(--ongc-red-mid); padding: 5px 12px; border-radius: 20px;
+  }
+
+  /* ── Hero ── */
+  .hero { padding: 2.5rem 0 2rem; animation: fadeDown .5s .1s ease both; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: 36px; line-height: 1.18; color: var(--text-primary); margin-bottom: .75rem; }
+  .hero h1 em { font-style: italic; color: var(--ongc-red); }
+  .hero p { font-size: 15px; color: var(--text-secondary); max-width: 560px; line-height: 1.65; }
+
+  /* ── Step tracker ── */
+  .step-tracker {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 2rem; animation: fadeDown .5s .2s ease both;
+  }
+
+  .step-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+    flex: 1; position: relative;
+  }
+
+  .step-item::after { content: ''; flex: 1; height: 1px; background: var(--border); margin: 0 10px; }
+  .step-item:last-child::after { display: none; }
+
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg-page); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0; transition: all .2s;
+  }
+
+  .step-item.active .step-num { background: var(--ongc-red); border-color: var(--ongc-red); color: #fff; box-shadow: 0 2px 8px rgba(192,57,43,.30); }
+  .step-item.done   .step-num { background: var(--ongc-green); border-color: var(--ongc-green); color: #fff; }
+  .step-item.active { color: var(--text-primary); }
+  .step-item.done   { color: var(--ongc-green); }
+
+  /* ── Cards ── */
+  .form-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);
+    animation: fadeUp .4s ease both;
+  }
+
+  .form-card:nth-child(1) { animation-delay: .10s; }
+  .form-card:nth-child(2) { animation-delay: .15s; }
+  .form-card:nth-child(3) { animation-delay: .20s; }
+  .form-card:nth-child(4) { animation-delay: .25s; }
+  .form-card:nth-child(5) { animation-delay: .30s; }
+
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .card-icon.red   { background: var(--ongc-red-light); }
+  .card-icon.green { background: var(--ongc-green-light); }
+  .card-icon.gold  { background: var(--ongc-gold-light); }
+  .card-icon.navy  { background: var(--ongc-navy-light); }
+
+  .card-title    { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text-primary); }
+  .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── Fields ── */
+  .field { margin-bottom: 1.1rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  label {
+    display: block; font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: var(--text-secondary); margin-bottom: 6px;
+  }
+
+  .req { color: var(--ongc-red); margin-left: 2px; }
+  .opt { font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-muted); margin-left: 4px; }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text-primary);
+    background: var(--bg-subtle); border: 1.5px solid var(--border);
+    border-radius: var(--radius-md); padding: 10px 14px;
+    outline: none; transition: border-color .15s, box-shadow .15s, background .15s;
+    -webkit-appearance: none; appearance: none;
+  }
+
+  input:hover, select:hover, textarea:hover { border-color: var(--border-strong); background: #fff; }
+  input:focus, select:focus, textarea:focus { border-color: var(--ongc-red); background: #fff; box-shadow: 0 0 0 3px rgba(192,57,43,.10); }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6560' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 38px; cursor: pointer;
+  }
+
+  textarea { resize: vertical; min-height: 100px; line-height: 1.65; }
+
+  .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+
+  /* ── Radio Group ── */
+  .radio-question { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+
+  .radio-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
+
+  .radio-option {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 18px; background: var(--bg-subtle);
+    border: 1.5px solid var(--border); border-radius: 30px;
+    cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    transition: all .18s; user-select: none; position: relative;
+  }
+
+  .radio-option:hover { border-color: var(--border-strong); background: #fff; }
+
+  .radio-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+
+  .radio-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .18s; flex-shrink: 0;
+  }
+
+  .radio-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: transparent; transition: all .18s; }
+
+  .radio-option.selected {
+    border-color: var(--ongc-red); background: var(--ongc-red-light); color: var(--ongc-red);
+  }
+  .radio-option.selected .radio-dot { border-color: var(--ongc-red); background: var(--ongc-red); }
+  .radio-option.selected .radio-dot::after { background: #fff; }
+
+  /* ── Items Table ── */
+  .items-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 13px; }
+  .items-table th {
+    background: var(--ongc-navy-light); color: var(--ongc-navy);
+    font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+    padding: 9px 10px; text-align: left; border: 1px solid var(--border);
+  }
+  .items-table td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: middle; }
+  .items-table tr:nth-child(even) td { background: var(--bg-subtle); }
+
+  .items-table input { padding: 6px 8px; font-size: 13px; border-radius: 6px; }
+
+  .btn-add-row {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--ongc-green);
+    background: var(--ongc-green-light); border: 1.5px solid var(--ongc-green);
+    border-radius: 20px; padding: 6px 14px; cursor: pointer; transition: all .15s;
+  }
+  .btn-add-row:hover { background: var(--ongc-green); color: #fff; }
+
+  .btn-remove {
+    background: var(--ongc-red-light); color: var(--ongc-red);
+    border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer;
+    font-size: 16px; font-weight: bold; line-height: 1; transition: all .15s;
+  }
+  .btn-remove:hover { background: var(--ongc-red); color: #fff; }
+
+  /* ── Generate Button ── */
+  .generate-btn-wrap { margin-top: 1.5rem; }
+
+  .btn-generate {
+    width: 100%; padding: 15px 24px;
+    background: linear-gradient(135deg, var(--ongc-red) 0%, #9B2335 100%);
+    color: #fff; border: none; border-radius: var(--radius-lg);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    letter-spacing: .02em; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(192,57,43,.35);
+    transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-generate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(192,57,43,.45); }
+  .btn-generate:active:not(:disabled) { transform: translateY(0); }
+  .btn-generate:disabled { opacity: .6; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite; display: none;
+  }
+  .btn-generate.loading .spinner { display: block; }
+  .btn-generate.loading .btn-text::after { content: '…'; }
+
+  /* ── Result Panel ── */
+  #resultPanel {
+    display: none;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    animation: fadeUp .4s ease both;
+    margin-top: 1.5rem;
+  }
+
+  .result-header {
+    padding: 1.25rem 2rem;
+    background: linear-gradient(135deg, var(--ongc-navy) 0%, #243860 100%);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  .result-header-left { display: flex; align-items: center; gap: 12px; }
+  .result-badge {
+    background: rgba(255,255,255,.15); color: #fff;
+    border: 1px solid rgba(255,255,255,.25); border-radius: 20px;
+    padding: 5px 14px; font-size: 12px; font-weight: 500;
+  }
+  .result-title { color: #fff; font-family: 'DM Serif Display', serif; font-size: 17px; }
+
+  .export-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn-export {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 18px; border-radius: 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .18s; border: 1.5px solid transparent;
+  }
+
+  .btn-export.pdf {
+    background: var(--ongc-red); color: #fff;
+    box-shadow: 0 2px 8px rgba(192,57,43,.35);
+  }
+  .btn-export.pdf:hover { background: #a93226; }
+
+  .btn-export.docx {
+    background: #2E75B6; color: #fff;
+    box-shadow: 0 2px 8px rgba(46,117,182,.35);
+  }
+  .btn-export.docx:hover { background: #265d91; }
+
+  .btn-export.regen {
+    background: rgba(255,255,255,.12); color: #fff;
+    border-color: rgba(255,255,255,.3);
+  }
+  .btn-export.regen:hover { background: rgba(255,255,255,.22); }
+
+  .btn-export:disabled { opacity:.5; cursor:not-allowed; }
+
+  /* ── Editor ── */
+  .editor-wrap { padding: 2rem; }
+
+  .editor-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1rem; flex-wrap: wrap;
+  }
+
+  .toolbar-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-right: 4px; }
+
+  .toolbar-btn {
+    padding: 5px 12px; border-radius: 6px;
+    border: 1.5px solid var(--border); background: var(--bg-subtle);
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; transition: all .15s;
+  }
+  .toolbar-btn:hover { border-color: var(--ongc-red); color: var(--ongc-red); }
+  .toolbar-btn.active { background: var(--ongc-red-light); border-color: var(--ongc-red); color: var(--ongc-red); }
+
+  #noteEditor {
+    width: 100%; min-height: 520px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    line-height: 1.8; color: var(--text-primary);
+    background: var(--bg-subtle); border: 1.5px solid var(--border);
+    border-radius: var(--radius-md); padding: 1.5rem;
+    outline: none; resize: vertical;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #noteEditor:focus { border-color: var(--ongc-navy); box-shadow: 0 0 0 3px rgba(27,42,74,.08); background: #fff; }
+
+  .char-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 6px; }
+
+  /* ── Preview mode ── */
+  #notePreview {
+    display: none;
+    min-height: 520px;
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: var(--radius-md); padding: 2rem;
+    font-size: 14px; line-height: 1.8; color: var(--text-primary);
+  }
+
+  #notePreview p { margin-bottom: .8em; }
+  #notePreview strong { color: var(--ongc-navy); }
+  #notePreview .note-subject { font-size: 15px; font-weight: 700; color: var(--ongc-navy); margin-bottom: 1em; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ongc-navy); color: #fff;
+    padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg); z-index: 9999;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.error { background: var(--ongc-red); }
+  #toast.success { background: var(--ongc-green); }
+
+  /* ── Animations ── */
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-14px); } to { opacity:1; transform: none; } }
+  @keyframes fadeUp   { from { opacity:0; transform: translateY(14px);  } to { opacity:1; transform: none; } }
+  @keyframes spin     { to { transform: rotate(360deg); } }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 28px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .form-card { padding: 1.25rem 1.25rem; }
+    .editor-wrap { padding: 1.25rem; }
+    .result-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="bg-deco" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="position:fixed;bottom:0;right:-60px;width:420px;height:420px;opacity:.03;pointer-events:none;z-index:0;">
+  <path d="M100 0 L200 100 L100 200 L0 100 Z" fill="currentColor" style="color:#C0392B"/>
+</svg>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="logo-group">
+      <div class="logo-circle"><span>ONGC</span></div>
+      <div class="logo-text">
+        <h2>Infocom Services</h2>
+        <p>Cauvery Asset · Karaikal</p>
+      </div>
+    </div>
+    <div class="header-tag">AI Note Generator</div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Generate your<br><em>Sanction Note</em> in seconds</h1>
+    <p>Fill in the details below and let AI draft a complete, formal ONGC-style sanction proposal — ready to edit and export.</p>
+  </div>
+
+  <!-- Step Tracker -->
+  <div class="step-tracker">
+    <div class="step-item active" id="step1">
+      <div class="step-num">1</div>
+      <span>Fill Details</span>
+    </div>
+    <div class="step-item" id="step2">
+      <div class="step-num">2</div>
+      <span>Generate</span>
+    </div>
+    <div class="step-item" id="step3">
+      <div class="step-num">3</div>
+      <span>Edit & Export</span>
+    </div>
+  </div>
+
+  <!-- ─── FORM ─── -->
+
+  <!-- Card 1: General -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-icon red">📋</div>
+      <div>
+        <div class="card-title">General Information</div>
+        <div class="card-subtitle">Basic identification and note type</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Subject / Title <span class="req">*</span></label>
+      <input type="text" id="subject" placeholder="e.g. Proposal for Procurement of Enterprise-Grade Wireless Access Points (Wi-Fi) for Cauvery Asset, Karaikal" />
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>Department <span class="req">*</span></label>
+        <select id="department">
+          <option value="Infocom Services">Infocom Services</option>
+          <option value="Procurement">Procurement</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Finance">Finance</option>
+          <option value="HR">HR</option>
+          <option value="Operations">Operations</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Location <span class="req">*</span></label>
+        <input type="text" id="location" placeholder="e.g. Cauvery Asset, Karaikal" value="Cauvery Asset, Karaikal" />
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>Note Type <span class="req">*</span></label>
+        <select id="note_type">
+          <option value="Sanction Proposal">Sanction Proposal</option>
+          <option value="Procurement Note">Procurement Note</option>
+          <option value="Approval Note">Approval Note</option>
+          <option value="Tender Note">Tender Note</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Approval Type <span class="req">*</span></label>
+        <select id="approval_type">
+          <option value="A/A and E/S">A/A and E/S (Admin Approval & Expenditure Sanction)</option>
+          <option value="A/A">Administrative Approval (A/A) only</option>
+          <option value="E/S">Expenditure Sanction (E/S) only</option>
+          <option value="Tender Approval">Tender Approval</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Item Details -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-icon gold">📦</div>
+      <div>
+        <div class="card-title">Item / Equipment Details</div>
+        <div class="card-subtitle">What is being procured</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>Item Type</label>
+        <select id="item_type">
+          <option value="IT Hardware">IT Hardware</option>
+          <option value="Networking Equipment">Networking Equipment</option>
+          <option value="Software / License">Software / License</option>
+          <option value="UPS / Power">UPS / Power Equipment</option>
+          <option value="Security Equipment">Security Equipment</option>
+          <option value="AV / Display">AV / Display Equipment</option>
+          <option value="Server">Server</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Deployment Location</label>
+        <input type="text" id="deployment_location" placeholder="e.g. Neravy Office Complex, Field Installations" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Item Description</label>
+      <textarea id="item_description" rows="3" placeholder="Briefly describe the item(s) to be procured, including key specifications…"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Equipment / Current Infrastructure Status <span class="opt">(optional)</span></label>
+      <div class="radio-question">What best describes the current status of equipment being replaced?</div>
+      <div class="radio-group" id="eq_status_group">
+        <label class="radio-option" onclick="selectRadio(this,'eq_status','faulty')">
+          <input type="radio" name="eq_status" value="faulty">
+          <div class="radio-dot"></div> Faulty / Non-functional
+        </label>
+        <label class="radio-option" onclick="selectRadio(this,'eq_status','aging')">
+          <input type="radio" name="eq_status" value="aging">
+          <div class="radio-dot"></div> Aging / Beyond lifecycle
+        </label>
+        <label class="radio-option" onclick="selectRadio(this,'eq_status','eol')">
+          <input type="radio" name="eq_status" value="eol">
+          <div class="radio-dot"></div> End-of-Life / No OEM support
+        </label>
+        <label class="radio-option" onclick="selectRadio(this,'eq_status','new')">
+          <input type="radio" name="eq_status" value="new">
+          <div class="radio-dot"></div> New procurement (no replacement)
+        </label>
+      </div>
+
+      <label style="margin-top:.5rem">Warranty (Years)</label>
+      <input type="number" id="warranty_years" value="3" min="1" max="10" style="max-width:120px" />
+    </div>
+  </div>
+
+  <!-- Card 3: Commercial (BOM) -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-icon green">💰</div>
+      <div>
+        <div class="card-title">Commercial Details — Bill of Materials</div>
+        <div class="card-subtitle">Items, quantities and estimated costs</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="items-table" id="bomTable">
+        <thead>
+          <tr>
+            <th style="width:40px">SN</th>
+            <th>MATCODE <span class="opt">optional</span></th>
+            <th>Item Description</th>
+            <th>Unit</th>
+            <th>Rate (₹)</th>
+            <th>Qty</th>
+            <th>Total (₹)</th>
+            <th style="width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="bomBody">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+    <button class="btn-add-row" onclick="addBomRow()">＋ Add Row</button>
+
+    <div class="field" style="margin-top:1.2rem">
+      <label>Total Estimated Cost (₹) <span class="req">*</span></label>
+      <input type="text" id="total_cost" placeholder="e.g. 45,50,851.02 or xx if not yet finalized" />
+    </div>
+  </div>
+
+  <!-- Card 4: Procurement Details -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-icon navy">🏛️</div>
+      <div>
+        <div class="card-title">Procurement & Approval Details</div>
+        <div class="card-subtitle">PR, authority, clauses and strategy</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="field">
+        <label>PR Number</label>
+        <input type="text" id="pr_number" placeholder="e.g. 1030115922" />
+      </div>
+      <div class="field">
+        <label>PR Status</label>
+        <select id="pr_status">
+          <option value="Released">Released</option>
+          <option value="Created">Created</option>
+          <option value="Pending Release">Pending Release</option>
+          <option value="Not yet created">Not yet created</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Release Strategy</label>
+        <input type="text" id="release_strategy" placeholder="e.g. MRP, C2, L2" value="MRP, C2, L2" />
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="field">
+        <label>Procurement Mode</label>
+        <select id="procurement_mode">
+          <option value="GeM">GeM (Government e-Marketplace)</option>
+          <option value="Tender">Tender / Open Bidding</option>
+          <option value="Limited Tender">Limited Tender</option>
+          <option value="Direct / Single Source">Direct / Single Source</option>
+          <option value="Rate Contract">Rate Contract</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>BDP Clause <span class="req">*</span></label>
+        <input type="text" id="bdp_clause" placeholder="e.g. BDP 7.6" value="BDP 7.6" />
+      </div>
+      <div class="field">
+        <label>Sanctioning Authority <span class="req">*</span></label>
+        <select id="sanctioning_authority">
+          <option value="L-I">L-I</option>
+          <option value="L-II" selected>L-II</option>
+          <option value="L-III">L-III</option>
+          <option value="L-IV">L-IV</option>
+          <option value="CMD">CMD</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>IMMM Clause <span class="opt">if applicable</span></label>
+        <input type="text" id="immm_clause" placeholder="e.g. Clause 6.4.24" />
+      </div>
+      <div class="field">
+        <label>Annexures Referenced <span class="opt">optional</span></label>
+        <input type="text" id="annexures" placeholder="e.g. Specs, GeM quotes, Layout plan" />
+      </div>
+    </div>
+
+    <!-- Quotations -->
+    <div class="field" style="margin-top:.5rem">
+      <label>Budgetary Quotations <span class="opt">optional — add vendors & prices</span></label>
+      <div style="overflow-x:auto; margin-top:.5rem;">
+        <table class="items-table" id="quoteTable">
+          <thead>
+            <tr>
+              <th>Vendor / Bidder</th>
+              <th>Basic Price (₹)</th>
+              <th>GST (₹)</th>
+              <th>Total (₹)</th>
+              <th>Rank</th>
+              <th style="width:40px"></th>
+            </tr>
+          </thead>
+          <tbody id="quoteBody"></tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addQuoteRow()">＋ Add Quotation</button>
+    </div>
+  </div>
+
+  <!-- Card 5: Justification -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-icon red">✍️</div>
+      <div>
+        <div class="card-title">Justification & Additional Notes</div>
+        <div class="card-subtitle">Context, reasons and any special remarks for the AI</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Justification <span class="req">*</span></label>
+      <textarea id="justification" rows="6" placeholder="Explain why this procurement is necessary. Include: current problems, operational impact, compliance requirements, previous attempts, urgency, etc.&#10;&#10;The AI will expand this into formal paragraphs."></textarea>
+      <div class="field-hint">💡 More detail = better note. Mention specific issues, deadlines, policies (e.g. ISMS, OEM EOS), or operational risks.</div>
+    </div>
+
+    <div class="field">
+      <label>Additional Instructions for AI <span class="opt">optional</span></label>
+      <textarea id="additional_notes" rows="2" placeholder="e.g. Include reference to CVO observation dated 29.05.2025. Emphasize cybersecurity risk. Use formal PSU language."></textarea>
+    </div>
+
+    <!-- Generate Button -->
+    <div class="generate-btn-wrap">
+      <button class="btn-generate" id="generateBtn" onclick="generateNote()">
+        <div class="spinner" id="spinner"></div>
+        <span class="btn-text">✦ Generate Sanction Note</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── RESULT PANEL ─── -->
+  <div id="resultPanel">
+    <div class="result-header">
+      <div class="result-header-left">
+        <div class="result-badge">✓ Draft Ready</div>
+        <div class="result-title">Sanction Note</div>
+      </div>
+      <div class="export-buttons">
+        <button class="btn-export regen" onclick="generateNote()" id="regenBtn">↺ Regenerate</button>
+        <button class="btn-export docx" onclick="exportNote('docx')" id="docxBtn">⬇ Download DOCX</button>
+        <button class="btn-export pdf"  onclick="exportNote('pdf')"  id="pdfBtn">⬇ Download PDF</button>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <div class="editor-toolbar">
+        <span class="toolbar-label">View:</span>
+        <button class="toolbar-btn active" id="editModeBtn" onclick="switchMode('edit')">✏ Edit</button>
+        <button class="toolbar-btn" id="previewModeBtn" onclick="switchMode('preview')">👁 Preview</button>
+        <span style="flex:1"></span>
+        <button class="toolbar-btn" onclick="copyNote()">⎘ Copy</button>
+      </div>
+
+      <textarea id="noteEditor" spellcheck="true" placeholder="Your generated note will appear here…"></textarea>
+      <div id="notePreview"></div>
+      <div class="char-count" id="charCount">0 characters</div>
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+const API_BASE = '';  // same origin — no Flask, no separate port
+let currentMode = 'edit';
+let lastFormData = null;
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  addBomRow();
+  addBomRow();
+  addBomRow();
+  document.getElementById('noteEditor').addEventListener('input', updateCharCount);
+});
+
+// ─── Radio ──────────────────────────────────────────────────────────────────
+function selectRadio(label, name, value) {
+  document.querySelectorAll(`[name="${name}"]`).forEach(r => {
+    r.closest('.radio-option').classList.remove('selected');
+  });
+  label.classList.add('selected');
+  label.querySelector('input[type="radio"]').checked = true;
+}
+
+// ─── BOM Table ──────────────────────────────────────────────────────────────
+let bomRowCount = 0;
+function addBomRow() {
+  bomRowCount++;
+  const n = bomRowCount;
+  const tbody = document.getElementById('bomBody');
+  const tr = document.createElement('tr');
+  tr.id = `bom_row_${n}`;
+  tr.innerHTML = `
+    <td style="text-align:center;color:var(--text-muted);font-size:12px">${tbody.children.length + 1}</td>
+    <td><input type="text" placeholder="MATCODE" id="matcode_${n}" /></td>
+    <td><input type="text" placeholder="Item description" id="desc_${n}" style="min-width:180px" /></td>
+    <td><input type="text" placeholder="Nos." id="unit_${n}" style="max-width:70px" /></td>
+    <td><input type="text" placeholder="0.00" id="rate_${n}" oninput="calcRow(${n})" style="max-width:100px" /></td>
+    <td><input type="number" placeholder="0" id="qty_${n}"  oninput="calcRow(${n})" style="max-width:70px" min="0" /></td>
+    <td><input type="text" placeholder="auto" id="total_${n}" readonly style="background:var(--ongc-green-light);color:var(--ongc-green);font-weight:600" /></td>
+    <td><button class="btn-remove" onclick="removeBomRow(${n})" title="Remove">×</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function calcRow(n) {
+  const rate = parseFloat(document.getElementById(`rate_${n}`).value.replace(/,/g,'')) || 0;
+  const qty  = parseFloat(document.getElementById(`qty_${n}`).value) || 0;
+  const total = (rate * qty);
+  document.getElementById(`total_${n}`).value = total > 0 ? total.toLocaleString('en-IN', {minimumFractionDigits:2}) : '';
+}
+
+function removeBomRow(n) {
+  const row = document.getElementById(`bom_row_${n}`);
+  if (row) row.remove();
+  reindexBom();
+}
+
+function reindexBom() {
+  const rows = document.querySelectorAll('#bomBody tr');
+  rows.forEach((r, i) => { const cell = r.querySelector('td:first-child'); if(cell) cell.textContent = i+1; });
+}
+
+function getBomItems() {
+  const rows = document.querySelectorAll('#bomBody tr');
+  const items = [];
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs.length >= 5) {
+      const desc = inputs[1]?.value?.trim() || inputs[0]?.value?.trim();
+      if (desc) {
+        items.push({
+          matcode: inputs[0]?.value?.trim() || '',
+          description: inputs[1]?.value?.trim() || '',
+          unit: inputs[2]?.value?.trim() || 'Nos.',
+          rate: inputs[3]?.value?.trim() || '',
+          qty: inputs[4]?.value?.trim() || '',
+          total: inputs[5]?.value?.trim() || '',
+        });
+      }
+    }
+  });
+  return items;
+}
+
+// ─── Quotations Table ────────────────────────────────────────────────────────
+let quoteRowCount = 0;
+function addQuoteRow() {
+  quoteRowCount++;
+  const n = quoteRowCount;
+  const tbody = document.getElementById('quoteBody');
+  const tr = document.createElement('tr');
+  tr.id = `quote_row_${n}`;
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Vendor name" id="qvendor_${n}" /></td>
+    <td><input type="text" placeholder="0.00" id="qbasic_${n}" /></td>
+    <td><input type="text" placeholder="0.00" id="qgst_${n}" /></td>
+    <td><input type="text" placeholder="0.00" id="qtotal_${n}" /></td>
+    <td><input type="text" placeholder="L1 / L2" id="qrank_${n}" style="max-width:60px" /></td>
+    <td><button class="btn-remove" onclick="removeQuoteRow(${n})">×</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function removeQuoteRow(n) {
+  const row = document.getElementById(`quote_row_${n}`);
+  if (row) row.remove();
+}
+
+function getQuotations() {
+  const rows = document.querySelectorAll('#quoteBody tr');
+  const quotes = [];
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs.length >= 4 && inputs[0].value.trim()) {
+      quotes.push({
+        vendor: inputs[0].value.trim(),
+        basic: inputs[1].value.trim(),
+        gst: inputs[2].value.trim(),
+        total_quote: inputs[3].value.trim(),
+        rank: inputs[4]?.value?.trim() || '',
+      });
+    }
+  });
+  return quotes;
+}
+
+// ─── Collect Form Data ───────────────────────────────────────────────────────
+function collectFormData() {
+  const eqStatus = document.querySelector('input[name="eq_status"]:checked');
+  return {
+    subject: v('subject'),
+    department: v('department'),
+    location: v('location'),
+    note_type: v('note_type'),
+    approval_type: v('approval_type'),
+    item_type: v('item_type'),
+    deployment_location: v('deployment_location'),
+    item_description: v('item_description'),
+    equipment_status: eqStatus ? eqStatus.value : '',
+    warranty_years: v('warranty_years'),
+    total_cost: v('total_cost'),
+    pr_number: v('pr_number'),
+    pr_status: v('pr_status'),
+    release_strategy: v('release_strategy'),
+    procurement_mode: v('procurement_mode'),
+    bdp_clause: v('bdp_clause'),
+    sanctioning_authority: v('sanctioning_authority'),
+    immm_clause: v('immm_clause'),
+    annexures: v('annexures'),
+    justification: v('justification'),
+    additional_notes: v('additional_notes'),
+    items: getBomItems(),
+    quotations: getQuotations(),
+  };
+}
+
+function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+
+// ─── Validate ────────────────────────────────────────────────────────────────
+function validate(data) {
+  if (!data.subject)        { showToast('Subject is required', 'error'); return false; }
+  if (!data.justification)  { showToast('Justification is required', 'error'); return false; }
+  if (!data.bdp_clause)     { showToast('BDP Clause is required', 'error'); return false; }
+  return true;
+}
+
+// ─── Generate ────────────────────────────────────────────────────────────────
+async function generateNote() {
+  const data = collectFormData();
+  if (!validate(data)) return;
+
+  lastFormData = data;
+  setLoading(true);
+  setStep(2);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/generate`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+
+    if (!res.ok || !json.success) throw new Error(json.error || 'Server error');
+
+    document.getElementById('noteEditor').value = json.note;
+    updateCharCount();
+    showResult();
+    setStep(3);
+    showToast('Note generated successfully!', 'success');
+  } catch (err) {
+    showToast(`Error: ${err.message}`, 'error');
+    setStep(1);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ─── Export ──────────────────────────────────────────────────────────────────
+async function exportNote(fmt) {
+  const noteText = document.getElementById('noteEditor').value;
+  if (!noteText.trim()) { showToast('Nothing to export', 'error'); return; }
+
+  const btn = document.getElementById(fmt === 'pdf' ? 'pdfBtn' : 'docxBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Exporting…';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/export/${fmt}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        note_text: noteText,
+        note_html: noteText,
+        subject: lastFormData?.subject || 'SanctionNote',
+      }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({error: 'Export failed'}));
+      throw new Error(err.error || 'Export failed');
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = (lastFormData?.subject || 'SanctionNote').substring(0, 50);
+    a.href = url;
+    a.download = `${safeName}.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`${fmt.toUpperCase()} downloaded!`, 'success');
+  } catch (err) {
+    showToast(`Export failed: ${err.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = fmt === 'pdf' ? '⬇ Download PDF' : '⬇ Download DOCX';
+  }
+}
+
+// ─── Editor Modes ────────────────────────────────────────────────────────────
+function switchMode(mode) {
+  currentMode = mode;
+  const editor  = document.getElementById('noteEditor');
+  const preview = document.getElementById('notePreview');
+  const editBtn = document.getElementById('editModeBtn');
+  const prevBtn = document.getElementById('previewModeBtn');
+
+  if (mode === 'edit') {
+    editor.style.display = 'block';
+    preview.style.display = 'none';
+    editBtn.classList.add('active');
+    prevBtn.classList.remove('active');
+  } else {
+    const text = editor.value;
+    preview.innerHTML = renderMarkdown(text);
+    editor.style.display = 'none';
+    preview.style.display = 'block';
+    editBtn.classList.remove('active');
+    prevBtn.classList.add('active');
+  }
+}
+
+function renderMarkdown(text) {
+  return text
+    .split('\n')
+    .map(line => {
+      const t = line.trim();
+      if (!t) return '<br>';
+      if (t.startsWith('**') && t.endsWith('**') && t.split('**').length === 3)
+        return `<p><strong style="color:var(--ongc-navy);font-size:15px">${t.slice(2,-2)}</strong></p>`;
+      const html = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return `<p>${html}</p>`;
+    })
+    .join('');
+}
+
+function copyNote() {
+  const text = document.getElementById('noteEditor').value;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
+}
+
+function updateCharCount() {
+  const len = document.getElementById('noteEditor').value.length;
+  document.getElementById('charCount').textContent = `${len.toLocaleString()} characters`;
+}
+
+// ─── UI Helpers ─────────────────────────────────────────────────────────────
+function showResult() {
+  const panel = document.getElementById('resultPanel');
+  panel.style.display = 'block';
+  setTimeout(() => panel.scrollIntoView({behavior:'smooth', block:'start'}), 100);
+}
+
+function setLoading(on) {
+  const btn = document.getElementById('generateBtn');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = on;
+  spinner.style.display = on ? 'block' : 'none';
+  if (on) {
+    btn.classList.add('loading');
+    btn.querySelector('.btn-text').textContent = 'Generating';
+  } else {
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-text').textContent = '✦ Generate Sanction Note';
+  }
+}
+
+function setStep(n) {
+  ['step1','step2','step3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'step-item';
+    if (i + 1 < n) el.classList.add('done');
+    else if (i + 1 === n) el.classList.add('active');
+  });
+}
+
+let toastTimer;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = type; }, 3000);
+}
+</script>
+</body>
+</html>
